@@ -14,7 +14,7 @@ import json
 import os
 from typing import Optional
 
-from .peak import DEFAULT_API_URL, TASK_TURNSTILE, PeakClient, PeakError
+from .peak import DEFAULT_API_URL, PeakClient, PeakError
 
 _READ_SITEKEY_JS = r"""
 var el = document.querySelector('[data-sitekey]');
@@ -64,9 +64,16 @@ def read_sitekey(driver) -> Optional[str]:
     return None
 
 
-def inject_token(driver, token: str) -> None:
-    """Inject a solved token into the page's Turnstile widget."""
-    driver.run_js("var token = " + json.dumps(token) + ";\n" + _INJECT_TOKEN_BODY)
+def inject_token(driver, token: str) -> bool:
+    """Inject a solved token into the page's Turnstile widget.
+
+    Returns True when a ``data-callback`` function was found and called,
+    False when only the response field was filled.
+    """
+    called = driver.run_js(
+        "var token = " + json.dumps(token) + ";\n" + _INJECT_TOKEN_BODY
+    )
+    return bool(called)
 
 
 def _current_url(driver) -> Optional[str]:
@@ -88,7 +95,7 @@ def solve_turnstile(
     proxy: Optional[str] = None,
     sitekey: Optional[str] = None,
     url: Optional[str] = None,
-    task_type: str = TASK_TURNSTILE,
+    task_type: Optional[str] = None,
     api_url: Optional[str] = None,
     timeout: float = 180.0,
 ) -> str:
@@ -98,7 +105,9 @@ def solve_turnstile(
     for a token, injects it, and returns the token. ``api_key`` defaults to
     the ``PEAK_API_KEY`` environment variable; ``url`` defaults to the
     driver's current URL. Pass ``proxy`` to mint the token from the browser's
-    egress IP; omit it and Peak solves without one.
+    egress IP; omit it and Peak solves without one. ``task_type=None``
+    follows the proxy: ``turnstiletask`` with one, ``turnstiletaskproxyless``
+    without.
 
     Raises :class:`~botasaurus_turnstile.peak.PeakError` on failure.
     """

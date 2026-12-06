@@ -79,3 +79,50 @@ def test_build_solve_payload_omits_proxy_when_absent():
 def test_client_requires_api_key():
     with pytest.raises(PeakError):
         peak.PeakClient(api_key="")
+
+
+def test_no_proxy_sends_proxyless_task():
+    body = peak.build_solve_payload("0xSITEKEY", "https://x.example/")
+    assert body["task_type"] == "turnstiletaskproxyless"
+
+
+def test_proxy_sends_proxied_task():
+    body = peak.build_solve_payload(
+        "0xSITEKEY", "https://x.example/", "http://u:p@h:1"
+    )
+    assert body["task_type"] == "turnstiletask"
+
+
+def test_explicit_turnstiletask_without_proxy_falls_back():
+    body = peak.build_solve_payload(
+        "0xSITEKEY", "https://x.example/", task_type="TurnstileTask"
+    )
+    assert body["task_type"] == "turnstiletaskproxyless"
+
+
+def test_other_task_type_is_kept():
+    body = peak.build_solve_payload(
+        "0xSITEKEY", "https://x.example/", "http://u:p@h:1",
+        task_type="cloudflare5stask",
+    )
+    assert body["task_type"] == "cloudflare5stask"
+
+
+def test_client_proxy_picks_proxied_task(monkeypatch):
+    sent = {}
+
+    def fake_post(self, payload):
+        sent.update(payload)
+        return {"success": True, "data": {"token": "T"}}
+
+    monkeypatch.setattr(peak.PeakClient, "_post", fake_post)
+    client = peak.PeakClient("pk_test", proxy="http://u:p@h:1")
+    assert client.solve("0xSITEKEY", "https://x.example/") == "T"
+    assert sent["task_type"] == "turnstiletask"
+    assert sent["proxy"] == "http://u:p@h:1"
+
+
+def test_inject_token_reports_callback():
+    driver = FakeDriver(sitekey="0xSITEKEY")
+    assert solver.inject_token(driver, "TOK") is True
+    assert driver.injected == "TOK"

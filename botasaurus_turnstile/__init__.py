@@ -12,13 +12,15 @@ from .peak import (
     DEFAULT_API_URL,
     TASK_CLOUDFLARE_5S,
     TASK_TURNSTILE,
+    TASK_TURNSTILE_PROXYLESS,
     PeakClient,
     PeakError,
     build_solve_payload,
+    pick_task_type,
 )
 from .solver import inject_token, read_sitekey, solve_turnstile
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 __all__ = [
     "solve_turnstile",
@@ -29,6 +31,8 @@ __all__ = [
     "build_solve_payload",
     "DEFAULT_API_URL",
     "TASK_TURNSTILE",
+    "TASK_TURNSTILE_PROXYLESS",
+    "pick_task_type",
     "TASK_CLOUDFLARE_5S",
     "__version__",
 ]

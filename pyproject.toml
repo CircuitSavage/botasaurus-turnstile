@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "botasaurus-turnstile"
-version = "0.1.0"
-description = "Solve Cloudflare Turnstile in Botasaurus via the Peak API — read the sitekey, get a token, inject it. For when the anti-detect driver still stalls on the widget."
+version = "0.1.1"
+description = "Solve Cloudflare Turnstile in Botasaurus via the Peak API: read the sitekey, get a token, inject it."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.8"
@@ -38,7 +38,7 @@ botasaurus = ["botasaurus-driver>=4.0"]
 [project.urls]
 Homepage = "https://peak.fo/?utm_source=github&utm_medium=readme&utm_campaign=packages&utm_content=botasaurus-turnstile"
 Documentation = "https://peak.fo/docs/turnstile?utm_source=github&utm_medium=readme&utm_campaign=packages&utm_content=botasaurus-turnstile"
-Pricing = "https://peak.fo/pricing?utm_source=github&utm_medium=readme&utm_campaign=packages&utm_content=botasaurus-turnstile"
+Pricing = "https://peak.fo/?utm_source=github&utm_medium=readme&utm_campaign=packages&utm_content=botasaurus-turnstile#pricing"
 Source = "https://github.com/CircuitSavage/botasaurus-turnstile"
 
 [tool.hatch.build.targets.wheel]

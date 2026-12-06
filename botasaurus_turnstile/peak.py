@@ -13,8 +13,11 @@ from typing import Optional
 
 DEFAULT_API_URL = "https://api.peak.fo/solve"
 
-# task_type sent to Peak for the Turnstile widget challenge.
+# Turnstile widget solved through a proxy you supply. Peak rejects this task
+# when the body carries no proxy.
 TASK_TURNSTILE = "turnstiletask"
+# Turnstile widget solved with no proxy. Same price as the proxied task.
+TASK_TURNSTILE_PROXYLESS = "turnstiletaskproxyless"
 # Peak also supports the 5s interstitial via this task_type.
 TASK_CLOUDFLARE_5S = "cloudflare5stask"
 
@@ -23,16 +26,31 @@ class PeakError(RuntimeError):
     """Raised when Peak cannot solve the challenge or the call fails."""
 
 
+def pick_task_type(proxy: Optional[str], task_type: Optional[str] = None) -> str:
+    """Return the task Peak accepts for this call.
+
+    ``None`` follows the proxy: ``turnstiletask`` with one,
+    ``turnstiletaskproxyless`` without. An explicit ``turnstiletask`` with no
+    proxy falls back to the proxyless task, because Peak answers that
+    combination with ``Missing required fields: sitekey, url, proxy``.
+    """
+    if task_type is None or task_type.lower() == TASK_TURNSTILE:
+        return TASK_TURNSTILE if proxy else TASK_TURNSTILE_PROXYLESS
+    return task_type
+
+
 def build_solve_payload(
     sitekey: str,
     url: str,
     proxy: Optional[str] = None,
-    task_type: str = TASK_TURNSTILE,
+    task_type: Optional[str] = None,
 ) -> dict:
     """Build the JSON body for POST https://api.peak.fo/solve.
 
-    ``proxy`` is omitted entirely when not provided, per the Peak contract.
+    ``proxy`` is left out of the body when not provided, and the task type
+    follows it (see :func:`pick_task_type`).
     """
+    task_type = pick_task_type(proxy, task_type)
     payload = {
         "task_type": task_type,
         "sitekey": sitekey,
@@ -72,7 +90,7 @@ class PeakClient:
             headers={
                 "Content-Type": "application/json",
                 "X-API-Key": self.api_key,
-                "User-Agent": "botasaurus-turnstile/0.1.0 (+https://github.com/CircuitSavage/botasaurus-turnstile)",
+                "User-Agent": "botasaurus-turnstile/0.1.1 (+https://github.com/CircuitSavage/botasaurus-turnstile)",
             },
         )
         try:
@@ -92,7 +110,7 @@ class PeakClient:
         sitekey: str,
         url: str,
         proxy: Optional[str] = None,
-        task_type: str = TASK_TURNSTILE,
+        task_type: Optional[str] = None,
     ) -> str:
         """Solve a Turnstile challenge and return the token string.
 
