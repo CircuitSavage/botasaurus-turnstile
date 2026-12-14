@@ -90,7 +90,7 @@ class PeakClient:
             headers={
                 "Content-Type": "application/json",
                 "X-API-Key": self.api_key,
-                "User-Agent": "botasaurus-turnstile/0.1.1 (+https://github.com/CircuitSavage/botasaurus-turnstile)",
+                "User-Agent": "botasaurus-turnstile/0.1.2 (+https://github.com/CircuitSavage/botasaurus-turnstile)",
             },
         )
         try:
