@@ -82,7 +82,7 @@ print(len(token))  # the page's token box is filled; Submit shows "Verified vali
 driver.close()
 ```
 
-`watch_turnstile` sends `Page.enable` and the script command itself, as raw DevTools messages. We tried Botasaurus's own `driver.run_on_new_document(...)` and `driver.get(url, js_to_run_before_new_document=...)` first. On Chrome 158 with botasaurus-driver 4.0.101 both raised `ChromeException: Invalid parameters [code: -32602]`, because the driver sends `Page.enable` with a list in `params` and Chrome wants an object.
+`watch_turnstile` sends `Page.enable` and the script command itself, as raw DevTools messages. We tried Botasaurus's own `driver.run_on_new_document(...)` and `driver.get(url, js_to_run_before_new_document=...)` first. On Chrome 158 with botasaurus-driver 4.0.101 both raised `ChromeException: Invalid parameters [code: -32602]`, because the driver sends `Page.enable` with a list in `params` and Chrome wants an object. Botasaurus tracks that error in [issue #257](https://github.com/omkarcloud/botasaurus/issues/257).
 
 ## How it works
 
